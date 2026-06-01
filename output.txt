@@ -1,0 +1,281 @@
+=========================================================
+            COMPILER EXECUTION PIPELINE WORKLOG          
+=========================================================
+
+--- PHASE 1: LEXICAL ANALYSIS (TOKENS GENERATED) ---
+  Token(KEYWORD   , 'int     ')
+  Token(ID        , 'counter ')
+  Token(SEMI      , ';       ')
+  Token(KEYWORD   , 'float   ')
+  Token(ID        , 'price   ')
+  Token(SEMI      , ';       ')
+  Token(KEYWORD   , 'bool    ')
+  Token(ID        , 'isActive')
+  Token(SEMI      , ';       ')
+  Token(ID        , 'counter ')
+  Token(ASSIGN    , '=       ')
+  Token(INT_LIT   , '10      ')
+  Token(SEMI      , ';       ')
+  Token(ID        , 'price   ')
+  Token(ASSIGN    , '=       ')
+  Token(FLOAT_LIT , '99.99   ')
+  Token(SEMI      , ';       ')
+  Token(ID        , 'isActive')
+  Token(ASSIGN    , '=       ')
+  Token(BOOLEAN   , 'true    ')
+  Token(SEMI      , ';       ')
+  Token(ID        , 'counter ')
+  Token(ASSIGN    , '=       ')
+  Token(ID        , 'counter ')
+  Token(OP        , '+       ')
+  Token(INT_LIT   , '5       ')
+  Token(OP        , '*       ')
+  Token(INT_LIT   , '2       ')
+  Token(SEMI      , ';       ')
+  Token(KEYWORD   , 'while   ')
+  Token(LPAREN    , '(       ')
+  Token(ID        , 'counter ')
+  Token(RELOP     , '>       ')
+  Token(INT_LIT   , '0       ')
+  Token(RPAREN    , ')       ')
+  Token(LBRACE    , '{       ')
+  Token(KEYWORD   , 'if      ')
+  Token(LPAREN    , '(       ')
+  Token(ID        , 'isActive')
+  Token(RELOP     , '==      ')
+  Token(BOOLEAN   , 'true    ')
+  Token(RPAREN    , ')       ')
+  Token(LBRACE    , '{       ')
+  Token(KEYWORD   , 'output  ')
+  Token(LPAREN    , '(       ')
+  Token(ID        , 'counter ')
+  Token(RPAREN    , ')       ')
+  Token(SEMI      , ';       ')
+  Token(RBRACE    , '}       ')
+  Token(KEYWORD   , 'else    ')
+  Token(LBRACE    , '{       ')
+  Token(KEYWORD   , 'output  ')
+  Token(LPAREN    , '(       ')
+  Token(ID        , 'price   ')
+  Token(RPAREN    , ')       ')
+  Token(SEMI      , ';       ')
+  Token(RBRACE    , '}       ')
+  Token(ID        , 'counter ')
+  Token(ASSIGN    , '=       ')
+  Token(ID        , 'counter ')
+  Token(OP        , '-       ')
+  Token(INT_LIT   , '1       ')
+  Token(SEMI      , ';       ')
+  Token(RBRACE    , '}       ')
+  Token(KEYWORD   , 'int     ')
+  Token(ID        , 'missingSemi')
+  Token(KEYWORD   , 'if      ')
+  Token(LPAREN    , '(       ')
+  Token(ID        , 'counter ')
+  Token(RELOP     , '<       ')
+  Token(INT_LIT   , '10      ')
+  Token(LBRACE    , '{       ')
+  Token(ID        , 'counter ')
+  Token(ASSIGN    , '=       ')
+  Token(INT_LIT   , '10      ')
+  Token(SEMI      , ';       ')
+  Token(RBRACE    , '}       ')
+  Token(ID        , 'price   ')
+  Token(ASSIGN    , '=       ')
+  Token(FLOAT_LIT , '50.0    ')
+  Token(SEMI      , ';       ')
+  Token(ID        , 'bad_keyword')
+  Token(INT_LIT   , '42      ')
+  Token(SEMI      , ';       ')
+  Token(KEYWORD   , 'float   ')
+  Token(ID        , 'counter ')
+  Token(SEMI      , ';       ')
+  Token(ID        , 'ghostVar')
+  Token(ASSIGN    , '=       ')
+  Token(INT_LIT   , '404     ')
+  Token(SEMI      , ';       ')
+  Token(ID        , 'price   ')
+  Token(ASSIGN    , '=       ')
+  Token(ID        , 'isActive')
+  Token(SEMI      , ';       ')
+  Token(EOF       , '$       ')
+
+--- PHASE 2A: LL(1) PREDICTIVE PARSING TABLE MATRIX ---
+-----------------------------------------------------------------------------------------------------
+| Non-Terminal | type (int/flt)  | id           | =            | ;            | if/while     |
+-----------------------------------------------------------------------------------------------------
+| Program      | StmtList        | StmtList     | -            | -            | StmtList     |
+| StmtList     | Stmt StmtList   | Stmt S_L     | -            | -            | Stmt S_L     |
+| Statement    | DeclStmt        | AssignStmt   | -            | -            | If/While     |
+| DeclStmt     | Type id ;       | -            | -            | -            | -            |
+| AssignStmt   | -               | id = E ;     | -            | -            | -            |
+-----------------------------------------------------------------------------------------------------
+
+--- PHASE 2B: PREDICTIVE PARSER EXECUTION TRACE (STACK TRACKING) ---
+-----------------------------------------------------------------------------------------------------
+Step   | Stack State               | Remaining Input           | Action/Production Rule
+-----------------------------------------------------------------------------------------------------
+1      | Program $                 | int counter ; float ...$  | Output Program -> StmtList
+2      | StmtList $                | int counter ; float ...$  | Output StmtList -> DeclStmt StmtList
+3      | StmtList $                | counter ; float price ...$ | Match 'int'
+4      | StmtList $                | counter ; float price ...$ | Match 'counter'
+5      | StmtList $                | ; float price ; ...$      | Match ';'
+6      | StmtList $                | float price ; bool ...$   | Output StmtList -> DeclStmt StmtList
+7      | StmtList $                | price ; bool isActive ...$ | Match 'float'
+8      | StmtList $                | price ; bool isActive ...$ | Match 'price'
+9      | StmtList $                | ; bool isActive ; ...$    | Match ';'
+10     | StmtList $                | bool isActive ; counter ...$ | Output StmtList -> DeclStmt StmtList
+11     | StmtList $                | isActive ; counter = ...$ | Match 'bool'
+12     | StmtList $                | isActive ; counter = ...$ | Match 'isActive'
+13     | StmtList $                | ; counter = 10 ...$       | Match ';'
+14     | StmtList $                | counter = 10 ; ...$       | Output StmtList -> AssignStmt StmtList
+15     | StmtList $                | counter = 10 ; ...$       | Match 'counter'
+16     | StmtList $                | = 10 ; price ...$         | Match '='
+17     | StmtList $                | ; price = 99.99 ...$      | Match '10'
+18     | StmtList $                | ; price = 99.99 ...$      | Match ';'
+19     | StmtList $                | price = 99.99 ; ...$      | Output StmtList -> AssignStmt StmtList
+20     | StmtList $                | price = 99.99 ; ...$      | Match 'price'
+21     | StmtList $                | = 99.99 ; isActive ...$   | Match '='
+22     | StmtList $                | ; isActive = true ...$    | Match '99.99'
+23     | StmtList $                | ; isActive = true ...$    | Match ';'
+24     | StmtList $                | isActive = true ; ...$    | Output StmtList -> AssignStmt StmtList
+25     | StmtList $                | isActive = true ; ...$    | Match 'isActive'
+26     | StmtList $                | = true ; counter ...$     | Match '='
+27     | StmtList $                | ; counter = counter ...$  | Match 'true'
+28     | StmtList $                | ; counter = counter ...$  | Match ';'
+29     | StmtList $                | counter = counter + ...$  | Output StmtList -> AssignStmt StmtList
+30     | StmtList $                | counter = counter + ...$  | Match 'counter'
+31     | StmtList $                | = counter + 5 ...$        | Match '='
+32     | StmtList $                | + 5 * 2 ...$              | Match 'counter'
+33     | StmtList $                | 5 * 2 ; ...$              | Match '+'
+34     | StmtList $                | * 2 ; while ...$          | Match '5'
+35     | StmtList $                | while ( counter > ...$    | Output StmtList -> WhileStmt StmtList
+36     | StmtList $                | while ( counter > ...$    | Match 'while'
+37     | StmtList $                | ( counter > 0 ...$        | Match '('
+38     | StmtList $                | > 0 ) { ...$              | Match 'counter'
+39     | StmtList $                | 0 ) { if ...$             | Match '>'
+40     | StmtList $                | ) { if ( ...$             | Match '0'
+41     | StmtList $                | ) { if ( ...$             | Match ')'
+42     | StmtList $                | { if ( isActive ...$      | Match '{'
+43     | StmtList $                | if ( isActive == ...$     | Output StmtList -> IfStmt StmtList
+44     | StmtList $                | if ( isActive == ...$     | Match 'if'
+45     | StmtList $                | ( isActive == true ...$   | Match '('
+46     | StmtList $                | == true ) { ...$          | Match 'isActive'
+47     | StmtList $                | true ) { output ...$      | Match '=='
+48     | StmtList $                | ) { output ( ...$         | Match 'true'
+49     | StmtList $                | ) { output ( ...$         | Match ')'
+50     | StmtList $                | { output ( counter ...$   | Match '{'
+51     | StmtList $                | output ( counter ) ...$   | Output StmtList -> OutputStmt StmtList
+52     | StmtList $                | output ( counter ) ...$   | Match 'output'
+53     | StmtList $                | ( counter ) ; ...$        | Match '('
+54     | StmtList $                | ) ; } else ...$           | Match 'counter'
+55     | StmtList $                | ) ; } else ...$           | Match ')'
+56     | StmtList $                | ; } else { ...$           | Match ';'
+57     | StmtList $                | } else { output ...$      | Match '}'
+58     | StmtList $                | else { output ( ...$      | Match 'else'
+59     | StmtList $                | { output ( price ...$     | Match '{'
+60     | StmtList $                | output ( price ) ...$     | Output StmtList -> OutputStmt StmtList
+61     | StmtList $                | output ( price ) ...$     | Match 'output'
+62     | StmtList $                | ( price ) ; ...$          | Match '('
+63     | StmtList $                | ) ; } counter ...$        | Match 'price'
+64     | StmtList $                | ) ; } counter ...$        | Match ')'
+65     | StmtList $                | ; } counter = ...$        | Match ';'
+66     | StmtList $                | } counter = counter ...$  | Match '}'
+67     | StmtList $                | counter = counter - ...$  | Output StmtList -> AssignStmt StmtList
+68     | StmtList $                | counter = counter - ...$  | Match 'counter'
+69     | StmtList $                | = counter - 1 ...$        | Match '='
+70     | StmtList $                | - 1 ; } ...$              | Match 'counter'
+71     | StmtList $                | 1 ; } int ...$            | Match '-'
+72     | StmtList $                | ; } int missingSemi ...$  | Match '1'
+73     | StmtList $                | ; } int missingSemi ...$  | Match ';'
+74     | StmtList $                | } int missingSemi if ...$ | Match '}'
+75     | StmtList $                | int missingSemi if ( ...$ | Output StmtList -> DeclStmt StmtList
+76     | StmtList $                | missingSemi if ( counter ...$ | Match 'int'
+77     | StmtList $                | missingSemi if ( counter ...$ | Match 'missingSemi'
+78     | StmtList $                | if ( counter < ...$       | Output StmtList -> IfStmt StmtList
+79     | StmtList $                | if ( counter < ...$       | Match 'if'
+80     | StmtList $                | ( counter < 10 ...$       | Match '('
+81     | StmtList $                | < 10 { counter ...$       | Match 'counter'
+82     | StmtList $                | 10 { counter = ...$       | Match '<'
+83     | StmtList $                | { counter = 10 ...$       | Match '10'
+84     | StmtList $                | { counter = 10 ...$       | Match '{'
+85     | StmtList $                | counter = 10 ; ...$       | Output StmtList -> AssignStmt StmtList
+86     | StmtList $                | counter = 10 ; ...$       | Match 'counter'
+87     | StmtList $                | = 10 ; } ...$             | Match '='
+88     | StmtList $                | ; } price = ...$          | Match '10'
+89     | StmtList $                | ; } price = ...$          | Match ';'
+90     | StmtList $                | } price = 50.0 ...$       | Match '}'
+91     | StmtList $                | price = 50.0 ; ...$       | Output StmtList -> AssignStmt StmtList
+92     | StmtList $                | price = 50.0 ; ...$       | Match 'price'
+93     | StmtList $                | = 50.0 ; bad_keyword ...$ | Match '='
+94     | StmtList $                | ; bad_keyword 42 ; ...$   | Match '50.0'
+95     | StmtList $                | ; bad_keyword 42 ; ...$   | Match ';'
+96     | StmtList $                | bad_keyword 42 ; float ...$ | Output StmtList -> AssignStmt StmtList
+97     | StmtList $                | bad_keyword 42 ; float ...$ | Match 'bad_keyword'
+98     | StmtList $                | float counter ; ghostVar ...$ | Output StmtList -> DeclStmt StmtList
+99     | StmtList $                | counter ; ghostVar = ...$ | Match 'float'
+100    | StmtList $                | counter ; ghostVar = ...$ | Match 'counter'
+101    | StmtList $                | ; ghostVar = 404 ...$     | Match ';'
+102    | StmtList $                | ghostVar = 404 ; ...$     | Output StmtList -> AssignStmt StmtList
+103    | StmtList $                | ghostVar = 404 ; ...$     | Match 'ghostVar'
+104    | StmtList $                | = 404 ; price ...$        | Match '='
+105    | StmtList $                | ; price = isActive ...$   | Match '404'
+106    | StmtList $                | ; price = isActive ...$   | Match ';'
+107    | StmtList $                | price = isActive ; ...$   | Output StmtList -> AssignStmt StmtList
+108    | StmtList $                | price = isActive ; ...$   | Match 'price'
+109    | StmtList $                | = isActive ; $ $          | Match '='
+110    | StmtList $                | ; $ $                     | Match 'isActive'
+111    | StmtList $                | ; $ $                     | Match ';'
+112    | StmtList $                | $ $                       | Match '$'
+
+--- PHASE 3: SYMBOL TABLE MANAGEMENT ---
+  Scope: Global
+    Identifier: 'counter' | Data Type: int | Category: variable
+    Identifier: 'isActive' | Data Type: bool | Category: variable
+    Identifier: 'missingSemi' | Data Type: int | Category: variable
+    Identifier: 'price' | Data Type: float | Category: variable
+
+--- PHASE 4: INTERMEDIATE CODE GENERATION ---
+  [TAC Suppressed]: Generation skipped due to structural validation errors.
+
+=========================================================
+             ADVANCED ERROR RECOVERY TRACE DIAGRAM        
+=========================================================
+  [ERROR RECOVERY] Phrase-level recovery triggered
+    Expected component: ';', Found character: '*' at line 16
+    [RECOVERY] Inserting missing token: ';'
+  [ERROR RECOVERY] Entering panic mode
+    [RECOVERY] Skipping token: '*'
+    [RECOVERY] Skipping token: '2'
+    [RECOVERY] Found sync token boundary: ';'
+    [RECOVERY] Synchronized parser execution safely.
+  [ERROR RECOVERY] Phrase-level recovery triggered
+    Expected component: ';', Found character: 'if' at line 38
+    [RECOVERY] Inserting missing token: ';'
+  [ERROR RECOVERY] Phrase-level recovery triggered
+    Expected component: ')', Found character: '{' at line 38
+    [RECOVERY] Inserting missing closing parenthesis: ')'
+  [ERROR RECOVERY] Phrase-level recovery triggered
+    Expected component: '=', Found character: '42' at line 48
+  [ERROR RECOVERY] Entering panic mode
+    [RECOVERY] Skipping token: '42'
+    [RECOVERY] Found sync token boundary: ';'
+    [RECOVERY] Synchronized parser execution safely.
+  [ERROR RECOVERY] Phrase-level recovery triggered
+    Expected component: ';', Found character: 'float' at line 51
+    [RECOVERY] Inserting missing token: ';'
+
+--- COMPILER DIAGNOSTIC SUMMARY LOG ---
+  Total Syntax Faults Tracked: 6
+  * Lexical Error: Illegal character '@' at line 43, col 14
+  * Lexical Error: Unclosed multi-line comment starting at line 59, col 1
+  * Syntax Error at line 16, col 23: Expected ';' but found '*'
+  * Syntax Error: Invalid statement starter token '*' at line 16
+  * Syntax Error at line 38, col 1: Expected ';' but found 'if'
+  * Syntax Error at line 38, col 18: Expected ')' but found '{'
+  * Syntax Error at line 48, col 13: Expected '=' but found '42'
+  * Syntax Error at line 51, col 1: Expected ';' but found 'float'
+  * Semantic Error at line 48: Variable 'bad_keyword' used before declaration.
+  * Semantic Error at line 51: Variable 'counter' already declared in this scope.
+  * Semantic Error at line 54: Variable 'ghostVar' used before declaration.
+  * Semantic Error at line 57: Type mismatch! Cannot assign 'bool' to target 'price'.
