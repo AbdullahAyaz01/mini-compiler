@@ -1,0 +1,24 @@
+int size;
+int summation;
+int step;
+
+input(size);
+summation = 0;
+
+for (step = 0; step < size; step = step + 1) {
+    summation = summation + step;
+}
+
+// ==========================================
+// THIS BLOCK TRIGGERS THE LEVEL 1 SCOPE
+// ==========================================
+{
+    int local_temp;
+    int local_calc;
+    
+    local_temp = 50;
+    local_calc = local_temp + summation;
+}
+// ==========================================
+
+output(summation);

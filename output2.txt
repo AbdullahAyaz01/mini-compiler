@@ -1,0 +1,117 @@
+=========================================================
+            COMPILER EXECUTION PIPELINE WORKLOG          
+=========================================================
+
+--- PHASE 1: LEXICAL ANALYSIS (TOKENS GENERATED) ---
+  Token(KEYWORD   , 'int     ')
+  Token(ID        , 'total   ')
+  Token(SEMI      , ';       ')
+  Token(KEYWORD   , 'int     ')
+  Token(ID        , 'val     ')
+  Token(SEMI      , ';       ')
+  Token(ID        , 'total   ')
+  Token(ASSIGN    , '=       ')
+  Token(INT_LIT   , '40      ')
+  Token(SEMI      , ';       ')
+  Token(ID        , 'val     ')
+  Token(ASSIGN    , '=       ')
+  Token(ID        , 'total   ')
+  Token(OP        , '+       ')
+  Token(SEMI      , ';       ')
+  Token(SEMI      , ';       ')
+  Token(KEYWORD   , 'while   ')
+  Token(ID        , 'total   ')
+  Token(RELOP     , '>       ')
+  Token(INT_LIT   , '0       ')
+  Token(LBRACE    , '{       ')
+  Token(ID        , 'total   ')
+  Token(ASSIGN    , '=       ')
+  Token(ID        , 'total   ')
+  Token(OP        , '-       ')
+  Token(INT_LIT   , '1       ')
+  Token(SEMI      , ';       ')
+  Token(RBRACE    , '}       ')
+  Token(EOF       , '$       ')
+
+--- PHASE 2A: LL(1) PREDICTIVE PARSING TABLE MATRIX ---
+-----------------------------------------------------------------------------------------------------
+| Non-Term    | type        | id        | =       | if      | while     | for     | input     |
+-----------------------------------------------------------------------------------------------------
+| Program     | StmtList    | StmtList  | -       | StmtList| StmtList  | StmtList| StmtList  |
+| StmtList    | Stmt S_L    | Stmt S_L  | -       | Stmt S_L| Stmt S_L  | Stmt S_L| Stmt S_L  |
+-----------------------------------------------------------------------------------------------------
+
+--- PHASE 2B: PREDICTIVE PARSER EXECUTION TRACE (STACK TRACKING) ---
+---------------------------------------------------------------------------------
+Step  | Stack                       | Input                 | Action
+---------------------------------------------------------------------------------
+1     | $ Program                   | int total ; int ...   | Output Program -> StmtList
+2     | $ StmtList                  | int total ; int ...   | Output StmtList -> DeclStmt StmtList
+3     | $ StmtList                  | total ; int val ...   | Match 'int'
+4     | $ StmtList                  | total ; int val ...   | Match 'total'
+5     | $ StmtList                  | ; int val ; ...       | Match ';'
+6     | $ StmtList                  | int val ; total ...   | Output StmtList -> DeclStmt StmtList
+7     | $ StmtList                  | val ; total = ...     | Match 'int'
+8     | $ StmtList                  | val ; total = ...     | Match 'val'
+9     | $ StmtList                  | ; total = 40 ...      | Match ';'
+10    | $ StmtList                  | total = 40 ; ...      | Output StmtList -> AssignStmt StmtList
+11    | $ StmtList                  | total = 40 ; ...      | Match 'total'
+12    | $ StmtList                  | = 40 ; val ...        | Match '='
+13    | $ StmtList                  | ; val = total ...     | Match '40'
+14    | $ StmtList                  | ; val = total ...     | Match ';'
+15    | $ StmtList                  | val = total + ...     | Output StmtList -> AssignStmt StmtList
+16    | $ StmtList                  | val = total + ...     | Match 'val'
+17    | $ StmtList                  | = total + ; ...       | Match '='
+18    | $ StmtList                  | + ; ; while ...       | Match 'total'
+19    | $ StmtList                  | ; ; while total ...   | Match '+'
+20    | $ StmtList                  | ; while total > ...   | Match ';'
+21    | $ StmtList                  | while total > 0 ...   | Output StmtList -> WhileStmt StmtList
+22    | $ StmtList                  | while total > 0 ...   | Match 'while'
+23    | $ StmtList                  | ...                   | Match '$'
+---------------------------------------------------------------------------------
+
+--- PHASE 3: SYMBOL TABLE WITH SCOPE MANAGEMENT ---
+--------------------------------------------------------------------------------------
+ GLOBAL SCOPE (Level 0)
+--------------------------------------------------------------------------------------
+Name           Type      Line      Memory         Size      Scope     Value          
+--------------------------------------------------------------------------------------
+val            int       3         0x1004         4         global    total          
+total          int       2         0x1000         4         global    40             
+
+
+--- PHASE 4: INTERMEDIATE CODE GENERATION (TAC) ---
+  [TAC Suppressed]: Build blocked until current structural code violations are resolved.
+
+=========================================================
+             ADVANCED ERROR RECOVERY TRACE DIAGRAM        
+=========================================================
+  [RECOVERY] Expected 'Operand', Found ';' at line 7
+    [*] Trapped on boundary delimiter. Flushing target token ';'
+  [RECOVERY] Expected '(', Found 'total' at line 13
+    [-] Discarding token 'total'
+    [-] Discarding token '>'
+    [-] Discarding token '0'
+    [-] Discarding token '{'
+    [-] Discarding token 'total'
+    [-] Discarding token '='
+    [-] Discarding token 'total'
+    [-] Discarding token '-'
+    [-] Discarding token '1'
+    [*] Panic Mode synced successfully. Clearing delimiter ';'
+  [RECOVERY] Expected 'Operand', Found '}' at line 15
+    [*] Trapped on boundary delimiter. Flushing target token '}'
+  [RECOVERY] Expected ')', Found '$' at line 16
+    [+] Inserted virtual ')'
+  [RECOVERY] Expected '{', Found '$' at line 16
+    [*] Trapped on boundary delimiter. Flushing target token '$'
+  [RECOVERY] Expected '}', Found '$' at line -1
+
+--- COMPILER DIAGNOSTIC SUMMARY LOG ---
+  Total Structural Faults Tracked: 6
+  * Syntax Error at line 7: Missing expected operand before token ';'
+  * Syntax Error at line 13: Expected '(' found 'total'
+  * Syntax Error at line 15: Missing expected operand before token '}'
+  * Syntax Error at line 16: Expected ')' found '$'
+  * Syntax Error at line 16: Expected '{' found '$'
+  * Syntax Error at line -1: Expected '}' found '$'

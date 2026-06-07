@@ -1,0 +1,15 @@
+// Triggering deliberate edge case tracking
+int total;
+int val;
+total = 40;
+
+// Trailing operator error test
+val = total + ; 
+
+// Isolated unexpected semi-colon to challenge stabilization limits
+;
+
+// Loop context missing parens
+while total > 0 {
+    total = total - 1;
+}

@@ -1,0 +1,214 @@
+=========================================================
+            COMPILER EXECUTION PIPELINE WORKLOG          
+=========================================================
+
+--- PHASE 1: LEXICAL ANALYSIS (TOKENS GENERATED) ---
+  Token(KEYWORD   , 'int     ')
+  Token(ID        , 'size    ')
+  Token(SEMI      , ';       ')
+  Token(KEYWORD   , 'int     ')
+  Token(ID        , 'summation')
+  Token(SEMI      , ';       ')
+  Token(KEYWORD   , 'int     ')
+  Token(ID        , 'step    ')
+  Token(SEMI      , ';       ')
+  Token(KEYWORD   , 'input   ')
+  Token(LPAREN    , '(       ')
+  Token(ID        , 'size    ')
+  Token(RPAREN    , ')       ')
+  Token(SEMI      , ';       ')
+  Token(ID        , 'summation')
+  Token(ASSIGN    , '=       ')
+  Token(INT_LIT   , '0       ')
+  Token(SEMI      , ';       ')
+  Token(KEYWORD   , 'for     ')
+  Token(LPAREN    , '(       ')
+  Token(ID        , 'step    ')
+  Token(ASSIGN    , '=       ')
+  Token(INT_LIT   , '0       ')
+  Token(SEMI      , ';       ')
+  Token(ID        , 'step    ')
+  Token(RELOP     , '<       ')
+  Token(ID        , 'size    ')
+  Token(SEMI      , ';       ')
+  Token(ID        , 'step    ')
+  Token(ASSIGN    , '=       ')
+  Token(ID        , 'step    ')
+  Token(OP        , '+       ')
+  Token(INT_LIT   , '1       ')
+  Token(RPAREN    , ')       ')
+  Token(LBRACE    , '{       ')
+  Token(ID        , 'summation')
+  Token(ASSIGN    , '=       ')
+  Token(ID        , 'summation')
+  Token(OP        , '+       ')
+  Token(ID        , 'step    ')
+  Token(SEMI      , ';       ')
+  Token(RBRACE    , '}       ')
+  Token(LBRACE    , '{       ')
+  Token(KEYWORD   , 'int     ')
+  Token(ID        , 'local_temp')
+  Token(SEMI      , ';       ')
+  Token(KEYWORD   , 'int     ')
+  Token(ID        , 'local_calc')
+  Token(SEMI      , ';       ')
+  Token(ID        , 'local_temp')
+  Token(ASSIGN    , '=       ')
+  Token(INT_LIT   , '50      ')
+  Token(SEMI      , ';       ')
+  Token(ID        , 'local_calc')
+  Token(ASSIGN    , '=       ')
+  Token(ID        , 'local_temp')
+  Token(OP        , '+       ')
+  Token(ID        , 'summation')
+  Token(SEMI      , ';       ')
+  Token(RBRACE    , '}       ')
+  Token(KEYWORD   , 'output  ')
+  Token(LPAREN    , '(       ')
+  Token(ID        , 'summation')
+  Token(RPAREN    , ')       ')
+  Token(SEMI      , ';       ')
+  Token(EOF       , '$       ')
+
+--- PHASE 2A: LL(1) PREDICTIVE PARSING TABLE MATRIX ---
+-----------------------------------------------------------------------------------------------------
+| Non-Term    | type        | id        | =       | if      | while     | for     | input     |
+-----------------------------------------------------------------------------------------------------
+| Program     | StmtList    | StmtList  | -       | StmtList| StmtList  | StmtList| StmtList  |
+| StmtList    | Stmt S_L    | Stmt S_L  | -       | Stmt S_L| Stmt S_L  | Stmt S_L| Stmt S_L  |
+-----------------------------------------------------------------------------------------------------
+
+--- PHASE 2B: PREDICTIVE PARSER EXECUTION TRACE (STACK TRACKING) ---
+---------------------------------------------------------------------------------
+Step  | Stack                       | Input                 | Action
+---------------------------------------------------------------------------------
+1     | $ Program                   | int size ; int ...    | Output Program -> StmtList
+2     | $ StmtList                  | int size ; int ...    | Output StmtList -> DeclStmt StmtList
+3     | $ StmtList                  | size ; int summat...  | Match 'int'
+4     | $ StmtList                  | size ; int summat...  | Match 'size'
+5     | $ StmtList                  | ; int summation ;...  | Match ';'
+6     | $ StmtList                  | int summation ; i...  | Output StmtList -> DeclStmt StmtList
+7     | $ StmtList                  | summation ; int s...  | Match 'int'
+8     | $ StmtList                  | summation ; int s...  | Match 'summation'
+9     | $ StmtList                  | ; int step ; ...      | Match ';'
+10    | $ StmtList                  | int step ; input ...  | Output StmtList -> DeclStmt StmtList
+11    | $ StmtList                  | step ; input ( ...    | Match 'int'
+12    | $ StmtList                  | step ; input ( ...    | Match 'step'
+13    | $ StmtList                  | ; input ( size ...    | Match ';'
+14    | $ StmtList                  | input ( size ) ...    | Output StmtList -> InputStmt StmtList
+15    | $ StmtList                  | input ( size ) ...    | Match 'input'
+16    | $ StmtList                  | ( size ) ; ...        | Match '('
+17    | $ StmtList                  | size ) ; summatio...  | Match 'size'
+18    | $ StmtList                  | ) ; summation = ...   | Match ')'
+19    | $ StmtList                  | ; summation = 0 ...   | Match ';'
+20    | $ StmtList                  | summation = 0 ; ...   | Output StmtList -> AssignStmt StmtList
+21    | $ StmtList                  | summation = 0 ; ...   | Match 'summation'
+22    | $ StmtList                  | = 0 ; for ...         | Match '='
+23    | $ StmtList                  | ; for ( step ...      | Match '0'
+24    | $ StmtList                  | ; for ( step ...      | Match ';'
+25    | $ StmtList                  | for ( step = ...      | Output StmtList -> ForStmt StmtList
+26    | $ StmtList                  | for ( step = ...      | Match 'for'
+27    | $ StmtList                  | ( step = 0 ...        | Match '('
+28    | $ StmtList                  | step = 0 ; ...        | Match 'step'
+29    | $ StmtList                  | = 0 ; step ...        | Match '='
+30    | $ StmtList                  | ; step < size ...     | Match '0'
+31    | $ StmtList                  | ; step < size ...     | Match ';'
+32    | $ StmtList                  | < size ; step ...     | Match 'step'
+33    | $ StmtList                  | size ; step = ...     | Match '<'
+34    | $ StmtList                  | ; step = step ...     | Match 'size'
+35    | $ StmtList                  | ; step = step ...     | Match ';'
+36    | $ StmtList                  | step = step + ...     | Match 'step'
+37    | $ StmtList                  | = step + 1 ...        | Match '='
+38    | $ StmtList                  | + 1 ) { ...           | Match 'step'
+39    | $ StmtList                  | 1 ) { summation ...   | Match '+'
+40    | $ StmtList                  | ) { summation = ...   | Match '1'
+41    | $ StmtList                  | ) { summation = ...   | Match ')'
+42    | $ StmtList                  | { summation = sum...  | Match '{'
+43    | $ StmtList                  | summation = summa...  | Output StmtList -> AssignStmt StmtList
+44    | $ StmtList                  | summation = summa...  | Match 'summation'
+45    | $ StmtList                  | = summation + ste...  | Match '='
+46    | $ StmtList                  | + step ; } ...        | Match 'summation'
+47    | $ StmtList                  | step ; } { ...        | Match '+'
+48    | $ StmtList                  | ; } { int ...         | Match 'step'
+49    | $ StmtList                  | ; } { int ...         | Match ';'
+50    | $ StmtList                  | } { int local_tem...  | Match '}'
+51    | $ StmtList                  | { int local_temp ...  | Output StmtList -> Block StmtList
+52    | $ StmtList                  | { int local_temp ...  | Match '{'
+53    | $ StmtList                  | int local_temp ; ...  | Output StmtList -> DeclStmt StmtList
+54    | $ StmtList                  | local_temp ; int ...  | Match 'int'
+55    | $ StmtList                  | local_temp ; int ...  | Match 'local_temp'
+56    | $ StmtList                  | ; int local_calc ...  | Match ';'
+57    | $ StmtList                  | int local_calc ; ...  | Output StmtList -> DeclStmt StmtList
+58    | $ StmtList                  | local_calc ; loca...  | Match 'int'
+59    | $ StmtList                  | local_calc ; loca...  | Match 'local_calc'
+60    | $ StmtList                  | ; local_temp = 50...  | Match ';'
+61    | $ StmtList                  | local_temp = 50 ;...  | Output StmtList -> AssignStmt StmtList
+62    | $ StmtList                  | local_temp = 50 ;...  | Match 'local_temp'
+63    | $ StmtList                  | = 50 ; local_calc...  | Match '='
+64    | $ StmtList                  | ; local_calc = lo...  | Match '50'
+65    | $ StmtList                  | ; local_calc = lo...  | Match ';'
+66    | $ StmtList                  | local_calc = loca...  | Output StmtList -> AssignStmt StmtList
+67    | $ StmtList                  | local_calc = loca...  | Match 'local_calc'
+68    | $ StmtList                  | = local_temp + su...  | Match '='
+69    | $ StmtList                  | + summation ; } ...   | Match 'local_temp'
+70    | $ StmtList                  | summation ; } out...  | Match '+'
+71    | $ StmtList                  | ; } output ( ...      | Match 'summation'
+72    | $ StmtList                  | ; } output ( ...      | Match ';'
+73    | $ StmtList                  | } output ( summat...  | Match '}'
+74    | $ StmtList                  | output ( summatio...  | Output StmtList -> OutputStmt StmtList
+75    | $ StmtList                  | output ( summatio...  | Match 'output'
+76    | $ StmtList                  | ( summation ) ; ...   | Match '('
+77    | $ StmtList                  | ) ; $ ...             | Match 'summation'
+78    | $ StmtList                  | ) ; $ ...             | Match ')'
+79    | $ StmtList                  | ; $ ...               | Match ';'
+80    | $ StmtList                  | $ ...                 | Match '$'
+---------------------------------------------------------------------------------
+
+--- PHASE 3: SYMBOL TABLE WITH SCOPE MANAGEMENT ---
+--------------------------------------------------------------------------------------
+ anonymous-block SCOPE (Level 1)
+--------------------------------------------------------------------------------------
+Name           Type      Line      Memory         Size      Scope     Value          
+--------------------------------------------------------------------------------------
+local_calc     int       17        0x1110         4         local     t3             
+local_temp     int       16        0x110C         4         local     50             
+
+--------------------------------------------------------------------------------------
+ GLOBAL SCOPE (Level 0)
+--------------------------------------------------------------------------------------
+Name           Type      Line      Memory         Size      Scope     Value          
+--------------------------------------------------------------------------------------
+step           int       3         0x1008         4         global    NULL           
+summation      int       2         0x1004         4         global    t2             
+size           int       1         0x1000         4         global    NULL           
+
+
+--- PHASE 4: INTERMEDIATE CODE GENERATION (TAC) ---
+  read size
+  summation = 0
+  step = 0
+  L0:
+  t0 = step < size
+  if t0 goto L1
+  goto L3
+  t1 = step + 1
+  L1:
+  t2 = summation + step
+  summation = t2
+  L2:
+  step = t1
+  goto L0
+  L3:
+  local_temp = 50
+  t3 = local_temp + summation
+  local_calc = t3
+  param summation
+  call output, 1
+
+=========================================================
+             ADVANCED ERROR RECOVERY TRACE DIAGRAM        
+=========================================================
+  0 Pipeline structural compilation faults recorded.
+
+--- COMPILER DIAGNOSTIC SUMMARY LOG ---
+  Total Structural Faults Tracked: 0
